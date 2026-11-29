@@ -135,7 +135,20 @@ Antes de definir o ampliar el esquema, revisar la configuración real de V1 y re
 
 ## Arquitectura y mantenibilidad
 
-Organizar el código alrededor de responsabilidades reconocibles, sin convertir cada responsabilidad en una interfaz o paquete por anticipado. Entre las responsabilidades esperadas están:
+Organizar el código con una **arquitectura MVC ligera, adaptada a Go**. MVC es una guía para separar responsabilidades, no un framework ni una obligación de crear una capa para cada operación.
+
+- `cmd/` contiene el punto de entrada y el ensamblado explícito de dependencias.
+- Los controllers traducen la entrada de la CLI, invocan casos de uso y preparan la salida; no contienen lógica central de revisión.
+- Los services coordinan los casos de uso y la lógica del producto.
+- Los models representan los datos y conceptos del dominio.
+- Los providers encapsulan las integraciones con modelos de IA.
+- Los repositories agrupan el acceso a Git y otras fuentes de datos.
+
+La estructura concreta debe seguir la cohesión del código. No crear paquetes vacíos ni controllers, interfaces o capas por anticipado. Preferir llamadas directas cuando sean suficientes; definir interfaces pequeñas cerca del código que las consume solo cuando aporten flexibilidad o faciliten pruebas. `main.go` conecta las dependencias y no debe contener lógica de negocio.
+
+Esta decisión y el flujo entre componentes están desarrollados en [docs/arquitectura.md](docs/arquitectura.md).
+
+Entre las responsabilidades esperadas están:
 
 - Carga y validación de configuración.
 - Detección y validación de referencias Git.
