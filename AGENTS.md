@@ -148,6 +148,15 @@ La estructura concreta debe seguir la cohesión del código. No crear paquetes v
 
 Esta decisión y el flujo entre componentes están desarrollados en [docs/arquitectura.md](docs/arquitectura.md).
 
+### Lectura y cumplimiento obligatorio
+
+- **Antes de crear paquetes, mover responsabilidades, introducir capas o modificar el flujo entre componentes, leer `docs/arquitectura.md`.** No tomar decisiones estructurales basándose únicamente en este resumen.
+- Al implementar un cambio, comprobar si la solución propuesta sigue siendo coherente con la arquitectura documentada.
+- Si el cambio modifica una responsabilidad, dependencia, componente o flujo descrito en el documento, **actualizar `docs/arquitectura.md` en el mismo cambio** para que refleje la arquitectura real.
+- Si existe una razón válida para no seguir una decisión documentada, no desviarse silenciosamente: **explicar la razón y el alcance de la excepción** en la descripción del PR o, si no hay PR, en el resumen de cambios. Actualizar el documento cuando la excepción se convierta en una decisión permanente.
+- No modificar la documentación solo para justificar una implementación que contradiga innecesariamente la arquitectura. Primero evaluar si la implementación puede ajustarse a la decisión existente.
+- Si el documento está desactualizado, es ambiguo o contradice una necesidad técnica comprobable, señalarlo y proponer la corrección correspondiente en lugar de ignorarlo.
+
 Entre las responsabilidades esperadas están:
 
 - Carga y validación de configuración.
