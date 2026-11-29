@@ -261,3 +261,25 @@ No es obligatorio crear todos estos archivos desde el inicio. Crear o actualizar
 ## Criterio general de aceptación
 
 Un cambio está listo cuando cumple el objetivo solicitado, respeta los límites del producto, tiene pruebas pertinentes, no introduce secretos ni llamadas innecesarias a proveedores y mantiene actualizada la documentación que le corresponde.
+
+## Skills de desarrollo
+
+Las skills instaladas en `.agents/skills/` son material de consulta para los agentes; **no sustituyen ni sobrescriben** las decisiones de este `AGENTS.md` ni la documentación especializada del proyecto.
+
+### Skill `golang-cli`
+
+- Fuente: [samber/cc-skills-golang](https://github.com/samber/cc-skills-golang/tree/main/skills/golang-cli).
+- Versión incorporada: `1.3.0`.
+- Licencia: MIT; conservar la atribución y el archivo de licencia junto con la skill.
+- Consultarla al diseñar, implementar, extender o revisar comandos de esta CLI.
+- Sus ejemplos son referencias independientes; no copiarlos literalmente sin adaptarlos al proyecto.
+
+**Decisiones del proyecto que prevalecen sobre recomendaciones genéricas de la skill:**
+
+1. No introducir Cobra, Viper ni otras dependencias por recomendación automática. Evaluar primero la necesidad real y justificar cualquier dependencia nueva.
+2. Mantener la arquitectura MVC ligera y la estructura documentada en `docs/arquitectura.md`; no adoptar automáticamente la estructura `cmd/myapp/` sugerida por la skill.
+3. La precedencia de configuración del proyecto es: argumentos explícitos de CLI, archivo YAML y defaults. Las variables de entorno se usan para secretos y solo podrán participar en la configuración funcional si se documenta y aprueba expresamente el cambio de precedencia.
+4. La configuración principal continúa siendo `code-review-agent.yml`, con `--config` para indicar una ruta alternativa.
+5. Mantener la detección de Git y las referencias `base`/`head` explícitas y sin inferencias silenciosas, según las reglas de este archivo.
+6. Aplicar las recomendaciones de la skill sobre contratos CLI, validación, códigos de salida, separación de `stdout`/`stderr`, cancelación y pruebas cuando sean compatibles con las decisiones anteriores.
+
