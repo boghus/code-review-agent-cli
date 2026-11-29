@@ -123,39 +123,29 @@ Las credenciales no deben almacenarse en el archivo YAML ni escribirse en logs. 
 
 La configuración del repositorio se define en un archivo YAML llamado `code-review-agent.yml`, ubicado por defecto en la raíz del repositorio. Permitir indicar una ruta alternativa mediante `--config`.
 
-Aplicar esta precedencia:
+La precedencia de configuración debe seguir la establecida por la skill `golang-cli`: flags explícitos de CLI, variables de entorno, archivo YAML y defaults. Las variables de entorno pueden proporcionar configuración de despliegue y credenciales; nunca almacenar claves secretas en el YAML ni escribirlas en logs.
 
-1. Argumentos explícitos de la CLI.
-2. Valores del archivo YAML.
-3. Defaults seguros y documentados.
-
-El YAML puede versionarse y compartirse; nunca debe contener claves secretas. Las reglas se referencian desde archivos externos y no se incrustan como grandes bloques de texto en el YAML.
+El YAML puede versionarse y compartirse. Las reglas se referencian desde archivos externos y no se incrustan como grandes bloques de texto en el YAML. El nombre y la ruta predeterminada del archivo son decisiones propias de este producto; los ejemplos genéricos de la skill deben adaptarse a `code-review-agent.yml`.
 
 Antes de definir o ampliar el esquema, revisar la configuración real de V1 y reutilizar sus conceptos cuando sean pertinentes. No asumir que la CLI debe replicar exactamente su formato ni inventar propiedades sin una necesidad concreta.
 
 ## Arquitectura y mantenibilidad
 
-Organizar el código con una **arquitectura MVC ligera, adaptada a Go**. MVC es una guía para separar responsabilidades, no un framework ni una obligación de crear una capa para cada operación.
+Seguir las convenciones de estructura, comandos, dependencias y composición definidas por la skill `golang-cli`. La skill es la referencia técnica principal para construir una CLI idiomática en Go; no imponer una estructura alternativa desde este archivo.
 
-- `cmd/` contiene el punto de entrada y el ensamblado explícito de dependencias.
-- Los controllers traducen la entrada de la CLI, invocan casos de uso y preparan la salida; no contienen lógica central de revisión.
-- Los services coordinan los casos de uso y la lógica del producto.
-- Los models representan los datos y conceptos del dominio.
-- Los providers encapsulan las integraciones con modelos de IA.
-- Los repositories agrupan el acceso a Git y otras fuentes de datos.
+Las responsabilidades del producto siguen separadas: entrada CLI, casos de uso, dominio, acceso a Git, construcción de contexto, proveedores y presentación. La forma concreta de organizar esas responsabilidades debe respetar la skill y mantener cohesión, sin crear paquetes vacíos, capas ceremoniales ni abstracciones anticipadas.
 
-La estructura concreta debe seguir la cohesión del código. No crear paquetes vacíos ni controllers, interfaces o capas por anticipado. Preferir llamadas directas cuando sean suficientes; definir interfaces pequeñas cerca del código que las consume solo cuando aporten flexibilidad o faciliten pruebas. `main.go` conecta las dependencias y no debe contener lógica de negocio.
+`main.go` debe conservar una responsabilidad mínima de arranque. La composición de comandos, flags y configuración debe seguir los patrones de la skill.
 
-Esta decisión y el flujo entre componentes están desarrollados en [docs/arquitectura.md](docs/arquitectura.md).
+Las decisiones de dominio y el flujo funcional del motor están desarrollados en [docs/arquitectura.md](docs/arquitectura.md). Ese documento no debe contradecir las convenciones técnicas de CLI establecidas por la skill.
 
 ### Lectura y cumplimiento obligatorio
 
-- **Antes de crear paquetes, mover responsabilidades, introducir capas o modificar el flujo entre componentes, leer `docs/arquitectura.md`.** No tomar decisiones estructurales basándose únicamente en este resumen.
-- Al implementar un cambio, comprobar si la solución propuesta sigue siendo coherente con la arquitectura documentada.
-- Si el cambio modifica una responsabilidad, dependencia, componente o flujo descrito en el documento, **actualizar `docs/arquitectura.md` en el mismo cambio** para que refleje la arquitectura real.
-- Si existe una razón válida para no seguir una decisión documentada, no desviarse silenciosamente: **explicar la razón y el alcance de la excepción** en la descripción del PR o, si no hay PR, en el resumen de cambios. Actualizar el documento cuando la excepción se convierta en una decisión permanente.
-- No modificar la documentación solo para justificar una implementación que contradiga innecesariamente la arquitectura. Primero evaluar si la implementación puede ajustarse a la decisión existente.
-- Si el documento está desactualizado, es ambiguo o contradice una necesidad técnica comprobable, señalarlo y proponer la corrección correspondiente en lugar de ignorarlo.
+- Antes de modificar responsabilidades o flujos del motor, leer `docs/arquitectura.md`.
+- Aplicar primero las convenciones técnicas de la skill `golang-cli` para la estructura y composición de la CLI.
+- Si un cambio altera responsabilidades o flujos funcionales descritos en `docs/arquitectura.md`, actualizar ese documento en el mismo cambio.
+- Si `docs/arquitectura.md` contiene una convención técnica de CLI incompatible con la skill, prevalece la skill y debe corregirse la documentación para eliminar la contradicción.
+- No modificar documentación para justificar decisiones funcionales que no estén respaldadas por el comportamiento implementado.
 
 Entre las responsabilidades esperadas están:
 
@@ -264,7 +254,7 @@ Un cambio está listo cuando cumple el objetivo solicitado, respeta los límites
 
 ## Skills de desarrollo
 
-Las skills instaladas en `.agents/skills/` son material de consulta para los agentes; **no sustituyen ni sobrescriben** las decisiones de este `AGENTS.md` ni la documentación especializada del proyecto.
+Las skills instaladas en `.agents/skills/` son la referencia técnica operativa para los temas que cubren. Cuando una skill y este archivo den instrucciones incompatibles, **prevalece la skill**. No duplicar aquí sus recomendaciones ni crear excepciones locales que las contradigan.
 
 ### Skill `golang-cli`
 
@@ -272,14 +262,14 @@ Las skills instaladas en `.agents/skills/` son material de consulta para los age
 - Versión incorporada: `1.3.0`.
 - Licencia: MIT; conservar la atribución y el archivo de licencia junto con la skill.
 - Consultarla al diseñar, implementar, extender o revisar comandos de esta CLI.
-- Sus ejemplos son referencias independientes; no copiarlos literalmente sin adaptarlos al proyecto.
+- Seguir sus prácticas sobre selección de librerías, estructura, comandos, flags, configuración, códigos de salida, I/O, señales y pruebas.
+- Adaptar únicamente los ejemplos genéricos a los nombres y necesidades reales del producto; no copiar nombres de ejemplo como `myapp` ni rutas de configuración ajenas al proyecto.
 
-**Decisiones del proyecto que prevalecen sobre recomendaciones genéricas de la skill:**
+### Jerarquía y resolución de instrucciones
 
-1. No introducir Cobra, Viper ni otras dependencias por recomendación automática. Evaluar primero la necesidad real y justificar cualquier dependencia nueva.
-2. Mantener la arquitectura MVC ligera y la estructura documentada en `docs/arquitectura.md`; no adoptar automáticamente la estructura `cmd/myapp/` sugerida por la skill.
-3. La precedencia de configuración del proyecto es: argumentos explícitos de CLI, archivo YAML y defaults. Las variables de entorno se usan para secretos y solo podrán participar en la configuración funcional si se documenta y aprueba expresamente el cambio de precedencia.
-4. La configuración principal continúa siendo `code-review-agent.yml`, con `--config` para indicar una ruta alternativa.
-5. Mantener la detección de Git y las referencias `base`/`head` explícitas y sin inferencias silenciosas, según las reglas de este archivo.
-6. Aplicar las recomendaciones de la skill sobre contratos CLI, validación, códigos de salida, separación de `stdout`/`stderr`, cancelación y pruebas cuando sean compatibles con las decisiones anteriores.
+1. Las instrucciones de sistema y seguridad aplicables siempre prevalecen.
+2. Para ingeniería de CLI en Go, prevalece la skill `golang-cli` sobre cualquier indicación contradictoria de este archivo o de documentación técnica del repositorio.
+3. Este `AGENTS.md` define el propósito, límites y comportamiento funcional del producto que la skill no pretende especificar. No reinterpretar una regla funcional como una excepción técnica a la skill.
+4. Si la skill no cubre un tema, seguir las convenciones idiomáticas de Go y las decisiones funcionales documentadas aquí. Si falta una decisión necesaria, explicitar la duda antes de introducir una convención de impacto.
+5. Cuando una actualización de la skill cambie una práctica, revisar y corregir cualquier documentación local que haya quedado contradictoria en el mismo cambio.
 
